@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Guide - Map Search Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Montserrat", Arial, Helvetica, sans-serif;
+      background-color: #fdf6ec;
+      color: #2c3539;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* sidebar + main */
+    .wrap {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* left nav */
+    .side {
+      width: 196px;
+      flex-shrink: 0;
+      background-color: #fffdf9;
+      color: #2c3539;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 12px;
+      border-right: 2px solid #e6dccb;
+      box-shadow: 4px 0 14px rgba(120, 100, 75, 0.06);
+      z-index: 50;
+    }
+
+    .side-top {
+      padding: 6px 8px 14px 8px;
+      margin-bottom: 14px;
+      border-bottom: 2px dashed #e6dccb;
+    }
+
+    .brand-title {
+      font-size: 32px;
+      line-height: 1.05;
+      font-weight: 700;
+      color: #257a94;
+    }
+
+    .side-top h1,
+    .side-top h2 {
+      font-size: 18px;
+      font-weight: bold;
+      color: #257a94;
+    }
+
+    .side-top p {
+      font-size: 12px;
+      color: #7c7267;
+      margin-top: 4px;
+    }
+
+    .nav-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background-color: transparent;
+      color: #4a5568;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: #f4ece1;
+      color: #257a94;
+    }
+
+    .nav-btn.active {
+      background-color: #cdf8fa;
+      color: #1c5f73;
+      border-color: #3baacc;
+    }
+
+    .side-bot {
+      font-size: 11px;
+      color: #8c8275;
+      border-top: 2px dashed #e6dccb;
+      padding: 12px 8px 2px 8px;
+      line-height: 1.45;
+    }
+
+    /* ========================================= */
+    /* Map & Pages                               */
+    /* ========================================= */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .tab-page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .tab-page.active {
+      display: flex;
+    }
+
+    /* Home & Contacts page layout */
+    .page-pad {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: clamp(16px, 3vw, 28px) clamp(12px, 3vw, 24px);
+      background-color: #fdf6ec;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto 20px auto;
+      background-color: #fffdf9;
+      border: 2px solid #e6dccb;
+      border-radius: 16px;
+      padding: clamp(18px, 3.5vw, 26px);
+      box-shadow: 0 8px 22px rgba(120, 100, 75, 0.08);
+    }
+
+    .card h1,
+    .card h2 {
+      font-size: clamp(18px, 2.4vw, 22px);
+      color: #257a94;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: clamp(13px, 1.5vw, 14px);
+      color: #4a5568;
+      line-height: 1.6;
+    }
+
+    .steps-list {
+      margin-top: 12px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: clamp(13px, 1.5vw, 14px);
+      color: #4a5568;
+      line-height: 1.55;
+    }
+
+    .steps-list strong {
+      color: #1c5f73;
+    }
+
+    .open-map-btn {
+      display: inline-block;
+      margin-top: 16px;
+      background-color: #3baacc;
+      color: #ffffff;
+      border: 2px solid #2d95b5;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease;
+    }
+
+    .open-map-btn:hover {
+      background-color: #2d95b5;
+    }
+
+    .dev-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dev-item {
+      background-color: #fdf6ec;
+      border: 1.5px solid #e6dccb;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dev-name {
+      font-size: 14px;
+      font-weight: bold;
+      color: #2c3539;
+    }
+
+    .dev-role {
+      font-size: 12px;
+      color: #7c7267;
+    }
+
+    .dev-email {
+      font-size: clamp(12px, 1.4vw, 13px);
+      font-weight: 600;
+      color: #257a94;
+      text-decoration: none;
+      background-color: #cdf8fa;
+      border: 1px solid #3baacc;
+      padding: 7px 11px;
+      border-radius: 8px;
+      word-break: break-all;
+      max-width: 100%;
+    }
+
+    .dev-email:hover {
+      background-color: #b4f1f5;
+    }
+
+    /* ========================================= */
+    /* Header (TITLE + SEARCHBAR)                */
+    /* ========================================= */
+    .top-bar {
+      flex-shrink: 0;
+      background-color: #3baacc;
+      /* imma swap the url here later for  own pic */
+      background-image:
+        linear-gradient(rgba(37, 122, 148, 0.72), rgba(59, 170, 204, 0.82)),
+        url("https://www.depedimuscity.com/images/inhs1.jpg");
+      background-size: cover;
+      background-position: center;
+      color: #fffdf9;
+      padding: 14px clamp(14px, 2.5vw, 22px);
+      border-bottom: 2px solid #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    .title-box {
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .title-box h1 {
+      font-size: clamp(17px, 2.2vw, 21px);
+      font-weight: bold;
+      color: #fffdf9;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-box p {
+      font-size: clamp(11px, 1.4vw, 12px);
+      color: #cdf8fa;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Search box wrapper */
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      flex: 1 1 240px;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      background-color: #fffdf9;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: #2c3539;
+      background-color: transparent;
+      min-width: 0;
+    }
+
+    .clear-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #7c7267;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover {
+      color: #3baacc;
+    }
+
+    .search-go {
+      background-color: #3baacc;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease;
+    }
+
+    .search-go:hover {
+      background-color: #2d95b5;
+    }
+
+    /* search dropdown */
+    .drop-list {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 6px;
+      background-color: #fffdf9;
+      color: #2c3539;
+      border: 2px solid #3baacc;
+      border-radius: 10px;
+      box-shadow: 0 8px 18px rgba(59, 170, 204, 0.2);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .drop-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1ece4;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      transition: background-color 0.12s ease;
+    }
+
+    .drop-item:last-child {
+      border-bottom: none;
+    }
+
+    .drop-item:hover,
+    .drop-item.selected {
+      background-color: #cdf8fa;
+    }
+
+    .drop-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+    }
+
+    /* warning box */
+    .msg-note {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 6px;
+      background-color: #fef3c7;
+      color: #78350f;
+      border: 2px solid #fcd34d;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 100;
+    }
+
+    /* map & popup */
+    .map-area {
+      flex: 1;
+      position: relative;
+      background-color: #cdf8fa;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      min-height: 0;
+    }
+
+    .map-area:active {
+      cursor: grabbing;
+    }
+
+    .map-board {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1600px;
+      height: 1100px;
+      transform-origin: 0 0;
+    }
+
+    /* clickable spots */
+    .spot-shape {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .spot-shape:hover {
+      filter: brightness(1.04);
+    }
+
+    .spot-shape:hover .spot-border {
+      stroke: #3baacc;
+      stroke-width: 6;
+    }
+
+    .spot-shape.picked .spot-border {
+      stroke: #f59e0b;
+      stroke-width: 7;
+    }
+
+    /* popup bubble */
+    .popup-box {
+      display: none;
+      position: absolute;
+      width: min(296px, 82vw);
+      background-color: #fffdf9;
+      border: 2px solid #3baacc;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(59, 170, 204, 0.24);
+      transform: translate(-50%, calc(-100% - 20px));
+      z-index: 30;
+      cursor: default;
+    }
+
+    .popup-top {
+      background-color: #cdf8fa;
+      color: #1c5f73;
+      padding: 8px 12px;
+      border-radius: 12px 12px 0 0;
+      border-bottom: 1px solid #3baacc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .popup-top h3 {
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .popup-x {
+      background-color: #fffdf9;
+      color: #1c5f73;
+      border: 1px solid #3baacc;
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .popup-x:hover {
+      background-color: #fecdd3;
+      border-color: #fda4af;
+      color: #881337;
+    }
+
+    .popup-pic {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #fdf6ec;
+      border-bottom: 1px solid #ede4d6;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* full 16:9 image without cropping */
+    .popup-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .popup-body {
+      padding: 11px 12px;
+    }
+
+    .popup-text {
+      font-size: 12px;
+      color: #4a5568;
+      line-height: 1.45;
+    }
+
+    /* bubble tail */
+    .popup-tip {
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 15px;
+      height: 15px;
+      background-color: #fffdf9;
+      border-right: 2px solid #3baacc;
+      border-bottom: 2px solid #3baacc;
+    }
+
+    /* reset button */
+    .map-btns {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: calc(100% - 32px);
+      z-index: 35;
+    }
+
+    .reset-btn {
+      background-color: #3baacc;
+      color: #ffffff;
+      border: 2px solid #2d95b5;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 9px 13px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 10px rgba(59, 170, 204, 0.16);
+    }
+
+    .reset-btn:hover {
+      background-color: #2d95b5;
+    }
+
+    /* tablet layout */
+    @media (max-width: 900px) {
+      .side {
+        width: 164px;
+        padding: 14px 10px;
+      }
+
+      .brand-title {
+        font-size: 24px;
+      }
+
+      .search-box {
+        max-width: none;
+      }
+    }
+
+    /* mobile top navigation bar */
+    @media (max-width: 640px) {
+      .wrap {
+        flex-direction: column;
+      }
+
+      .main {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+      }
+
+      .side {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-right: none;
+        border-bottom: 2px solid #e6dccb;
+        box-shadow: 0 2px 10px rgba(120, 100, 75, 0.08);
+        gap: 8px;
+      }
+
+      .side > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 6px;
+      }
+
+      .side-top {
+        padding: 0;
+        margin-bottom: 0;
+        border-bottom: none;
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        font-size: 18px;
+      }
+
+      .nav-btns {
+        flex-direction: row;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      .nav-btn {
+        width: auto;
+        text-align: center;
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 12px;
+        gap: 6px;
+      }
+
+      .title-box {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+
+      .title-box h1 {
+        font-size: 16px;
+        line-height: 1.2;
+        word-break: break-word;
+      }
+
+      .title-box p {
+        font-size: 11px;
+        line-height: 1.3;
+        margin-top: 0;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+
+      .search-box {
+        max-width: none;
+        flex: none;
+      }
+
+      .search-input {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+
+      .search-go {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .clear-btn {
+        padding: 5px 7px;
+        font-size: 12px;
+      }
+
+      .dev-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .dev-email {
+        width: 100%;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+
+      .map-btns {
+        bottom: 12px;
+        right: 12px;
+        gap: 6px;
+      }
+
+      .reset-btn {
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <!-- sidebar -->
+    <aside class="side">
+      <div>
+        <div class="side-top">
+          <p style="font-size: 40px;"><b>INHS Maps</b></p>
+
+        </div>
+
+        <nav class="nav-btns">
+          <button type="button" id="btnHome" class="nav-btn active" onclick="openTab('home')">
+            Home
+          </button>
+          <button type="button" id="btnMap" class="nav-btn" onclick="openTab('map')">
+            Map
+          </button>
+          <button type="button" id="btnContact" class="nav-btn" onclick="openTab('contact')">
+            Contact
+          </button>
+        </nav>
+      </div>
+
+     
+    </aside>
+
+    <!-- Right Side -->
+    <div class="main">
+
+      <!-- HOMEPAGE -->
+      <section id="tabHome" class="tab-page active">
+        <header class="top-bar">
+          <div class="title-box">
+            <h1>Welcome to INHS Maps</h1>
+            <p>A Guide to School-Grounds</p>
+          </div>
+        </header>
+
+        <div class="page-pad">
+          <div class="card">
+            <h1 style="color: #1e8aa8;">Website Information</h1>
+            <p>
+              <strong>INHS Maps</strong> is an interactive campus navigation website designed to make finding your way around Imus National High School fast and easy. it combines an accurate, up-to-date campus map and practical visual guides tailored for the entire INHS community—whether you are a student, teacher, staff member, or a first-time visitor exploring the grounds.
+            </p>
+            <button type="button" class="open-map-btn" onclick="openTab('map')">Open Campus Map</button>
+          </div>
+
+          <div class="card">
+            <h2>Steps on Using the Map</h2>
+            <ol class="steps-list">
+              <li><strong>Open the Map:</strong> Click "Map" on the left menu or press the "Open Campus Map" button above.</li>
+              <li><strong>Search a Building:</strong> Type a building or facility name into the search bar at the top and click the search button or pick a match from the dropdown list.</li>
+              <li><strong>Click Any Building:</strong> Click directly on any building on the map to zoom in and view its photo and basic information in the pop-up box.</li>
+              <li><strong>Move and Zoom:</strong> Drag anywhere on the map to pan around, use your mouse scroll wheel to zoom in or out, and click "Reset" at the bottom right to return to the full campus view.</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h2>Map Source</h2>
+            <p>
+              The source for the map is <strong>DepEd Imus National High School</strong> on Facebook.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- map -->
+      <section id="tabMap" class="tab-page">
+
+        <!-- header + search -->
+        <header id="mapHeader" class="top-bar">
+          <div class="title-box">
+            <h1>INHS Maps</h1>
+            <p>Locate school-grounds accurately for the INHS community </p>
+          </div>
+
+          <!-- search input + dropdown -->
+          <div class="search-box" id="searchWrap">
+            <form id="searchForm" class="search-form" autocomplete="off">
+              <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Type a building name..."
+              >
+              <button type="button" id="clearSearchBtn" class="clear-btn" title="Clear">X</button>
+              <button type="submit" class="search-go">Search</button>
+            </form>
+
+            <!-- dropdown -->
+            <div id="dropList" class="drop-list"></div>
+
+            <!-- status msg -->
+            <div id="msgNote" class="msg-note"></div>
+          </div>
+        </header>
+
+        <!-- map box -->
+        <main id="mapArea" class="map-area">
+          <div id="mapBoard" class="map-board">
+            <!-- svg map (buildings) -->
+            <svg id="campusSvg" viewBox="0 0 1600 1100" width="1600" height="1100" style="display: block;">
+              <!-- ground -->
+              <rect x="0" y="0" width="1600" height="1100" fill="#b8b7b2" />
+
+              <!-- road + boundary labels (aligned to nearest axis) -->
+              <text x="115" y="195" transform="rotate(90 115 195)" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3539">TO CARSADANG BAGO ROAD</text>
+              <text x="115" y="545" transform="rotate(90 115 545)" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3539">BUKANDALA III NIA ROAD</text>
+              <line x1="25" y1="25" x2="25" y2="1050" stroke="#334155" stroke-width="3" />
+
+              <!-- top + right labels -->
+              <text x="1030" y="58" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c3539">LA TERRAZA SUBDIVISION</text>
+              <text x="920" y="96" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3539">PERIMETER FENCE</text>
+              <text x="1408" y="485" transform="rotate(90 1408 485)" text-anchor="middle" font-size="15" font-weight="bold" fill="#2c3539">PERIMETER FENCE</text>
+              <text x="1452" y="340" transform="rotate(90 1452 340)" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3539">LA TERRAZA SUBDIVISION</text>
+
+              <!-- bottom road + labels -->
+              <text x="1145" y="1008" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3539">PERIMETER FENCE</text>
+              <text x="1245" y="1044" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3539">LA TERRAZA SUBDIVISION</text>
+
+              <!-- campus yard + paths -->
+              <polygon points="585,105 1380,105 1380,975 845,1008 820,975 495,975 235,960 235,705 585,705" fill="#e8f5e9" stroke="#334155" stroke-width="3" />
+
+              <!-- perimeter labels -->
+              <text x="568" y="385" transform="rotate(-90 568 385)" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3539">PERIMETER FENCE</text>
+              <text x="542" y="485" transform="rotate(-90 542 485)" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3539">PRIVATE PROPERTY</text>
+              <text x="455" y="688" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3539">PERIMETER FENCE</text>
+
+              <!-- sewage treatment plan -->
+              <g class="spot-shape" data-place-id="sewage">
+                <rect class="spot-border" x="592" y="608" width="66" height="82" fill="#d1fae5" stroke="#065f46" stroke-width="2.5" />
+                <text x="625" y="638" text-anchor="middle" font-size="8" font-weight="bold" fill="#064e3b">SEWAGE</text>
+                <text x="625" y="650" text-anchor="middle" font-size="8" font-weight="bold" fill="#064e3b">TREATMENT</text>
+                <text x="625" y="662" text-anchor="middle" font-size="8" font-weight="bold" fill="#064e3b">PLAN</text>
+              </g>
+
+              <!-- gate 1 -->
+              <line x1="235" y1="795" x2="275" y2="825" stroke="#334155" stroke-width="3" />
+              <line x1="235" y1="885" x2="275" y2="855" stroke="#334155" stroke-width="3" />
+              <text x="255" y="845" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">GATE 1</text>
+
+              <!-- gate 2 -->
+              <line x1="785" y1="975" x2="805" y2="1012" stroke="#334155" stroke-width="3" />
+              <line x1="845" y1="975" x2="825" y2="1012" stroke="#334155" stroke-width="3" />
+              <text x="815" y="1028" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">GATE 2</text>
+
+              <!-- trees + shrubs on fences/open spots -->
+              <g fill="#4ade80" stroke="#166534" stroke-width="2.5" style="pointer-events: none;">
+                <circle cx="1370" cy="126" r="13" />
+                <circle cx="1370" cy="152" r="13" />
+                <circle cx="1370" cy="178" r="13" />
+                <circle cx="1370" cy="204" r="13" />
+                <circle cx="1370" cy="230" r="13" />
+                <circle cx="1370" cy="256" r="13" />
+                <circle cx="1370" cy="282" r="13" />
+                <circle cx="1370" cy="308" r="13" />
+                <circle cx="1370" cy="334" r="13" />
+                <circle cx="1370" cy="360" r="13" />
+                <circle cx="672" cy="614" r="13" />
+                <circle cx="688" cy="638" r="13" />
+                <circle cx="672" cy="674" r="12" />
+                <circle cx="688" cy="686" r="12" />
+                <circle cx="962" cy="696" r="13" />
+                <circle cx="962" cy="720" r="13" />
+                <circle cx="962" cy="744" r="13" />
+                <circle cx="962" cy="768" r="13" />
+                <circle cx="952" cy="836" r="15" />
+                <circle cx="984" cy="846" r="15" />
+                <circle cx="1016" cy="852" r="15" />
+                <circle cx="1048" cy="852" r="15" />
+                <circle cx="1080" cy="846" r="15" />
+                <circle cx="1148" cy="838" r="15" />
+                <circle cx="1295" cy="816" r="15" />
+                <circle cx="1335" cy="836" r="15" />
+                <circle cx="1026" cy="990" r="15" />
+                <circle cx="876" cy="1004" r="15" />
+                <circle cx="776" cy="996" r="14" />
+              </g>
+
+              <!-- gender and development building -->
+              <g class="spot-shape" data-place-id="gad">
+                <rect class="spot-border" x="235" y="705" width="435" height="82" fill="#fde68a" stroke="#92400e" stroke-width="3" />
+                <text x="452" y="740" text-anchor="middle" font-size="12" font-weight="bold" fill="#78350f">GENDER AND DEVELOPMENT BUILDING</text>
+                <text x="452" y="763" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">(4 STY 20 CL)</text>
+              </g>
+
+              <!-- math building -->
+              <g class="spot-shape" data-place-id="math">
+                <rect class="spot-border" x="605" y="180" width="102" height="420" fill="#bae6fd" stroke="#0369a1" stroke-width="3" />
+                <line x1="605" y1="245" x2="707" y2="245" stroke="#0369a1" stroke-width="2" />
+                <line x1="605" y1="310" x2="707" y2="310" stroke="#0369a1" stroke-width="2" />
+                <line x1="605" y1="510" x2="707" y2="510" stroke="#0369a1" stroke-width="2" />
+                <line x1="605" y1="532" x2="707" y2="532" stroke="#0369a1" stroke-width="2" />
+                <text x="656" y="209" text-anchor="middle" font-size="9" font-weight="bold" fill="#0c4a6e">2 STY 2 CL</text>
+                <text x="656" y="274" text-anchor="middle" font-size="9" font-weight="bold" fill="#0c4a6e">2 STY 2 CL</text>
+                <text x="656" y="388" text-anchor="middle" font-size="11" font-weight="bold" fill="#0c4a6e">MATH</text>
+                <text x="656" y="405" text-anchor="middle" font-size="11" font-weight="bold" fill="#0c4a6e">BUILDING</text>
+                <text x="656" y="423" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369a1">(2 STY 4 CL)</text>
+                <text x="656" y="525" text-anchor="middle" font-size="9" font-weight="bold" fill="#0c4a6e">CR</text>
+                <text x="656" y="558" text-anchor="middle" font-size="9" font-weight="bold" fill="#0c4a6e">(2 STY 2 CL)</text>
+              </g>
+
+              <!-- esp building -->
+              <g class="spot-shape" data-place-id="esp">
+                <rect class="spot-border" x="722" y="110" width="193" height="90" fill="#fed7aa" stroke="#9a3412" stroke-width="3" />
+                <text x="818" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#7c2d12">ESP BUILDING</text>
+                <text x="818" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">(2 STY 4 CL)</text>
+              </g>
+
+              <!-- pp3 bldg -->
+              <g class="spot-shape" data-place-id="pp3">
+                <rect class="spot-border" x="985" y="325" width="84" height="300" fill="#ddd6fe" stroke="#5b21b6" stroke-width="3" />
+                <text x="1027" y="465" text-anchor="middle" font-size="10" font-weight="bold" fill="#4c1d95">PP3</text>
+                <text x="1027" y="482" text-anchor="middle" font-size="10" font-weight="bold" fill="#4c1d95">BLDG.</text>
+                <text x="1027" y="500" text-anchor="middle" font-size="8" font-weight="bold" fill="#5b21b6">(2 STY</text>
+                <text x="1027" y="513" text-anchor="middle" font-size="8" font-weight="bold" fill="#5b21b6">6 CL)</text>
+              </g>
+
+              <!-- pp3 bldg -->
+              <g class="spot-shape" data-place-id="pp3">
+                <rect class="spot-border" x="985" y="315" width="84" height="310" fill="#ddd6fe" stroke="#5b21b6" stroke-width="3" />
+                <text x="1027" y="455" text-anchor="middle" font-size="10" font-weight="bold" fill="#4c1d95">PP3</text>
+                <text x="1027" y="472" text-anchor="middle" font-size="10" font-weight="bold" fill="#4c1d95">BLDG.</text>
+                <text x="1027" y="490" text-anchor="middle" font-size="8" font-weight="bold" fill="#5b21b6">(2 STY</text>
+                <text x="1027" y="503" text-anchor="middle" font-size="8" font-weight="bold" fill="#5b21b6">6 CL)</text>
+              </g>
+
+              <!-- beff 1 building -->
+              <g class="spot-shape" data-place-id="beff1">
+                <rect class="spot-border" x="975" y="110" width="380" height="90" fill="#fecaca" stroke="#991b1b" stroke-width="3" />
+                <text x="1165" y="150" text-anchor="middle" font-size="14" font-weight="bold" fill="#7f1d1d">BEFF 1 BUILDING</text>
+                <text x="1165" y="172" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">(4 STY 20 CL)</text>
+              </g>
+
+              <!-- aus-aid building -->
+              <g class="spot-shape" data-place-id="ausaid">
+                <rect class="spot-border" x="1115" y="242" width="86" height="215" fill="#99f6e4" stroke="#115e59" stroke-width="3" />
+                <text x="1158" y="330" text-anchor="middle" font-size="9" font-weight="bold" fill="#134e4a">AUS-AID</text>
+                <text x="1158" y="347" text-anchor="middle" font-size="9" font-weight="bold" fill="#134e4a">BLDG</text>
+                <text x="1158" y="365" text-anchor="middle" font-size="8" font-weight="bold" fill="#115e59">(2 STY</text>
+                <text x="1158" y="378" text-anchor="middle" font-size="8" font-weight="bold" fill="#115e59">4 CL)</text>
+              </g>
+
+              <!-- beff 2 building -->
+              <g class="spot-shape" data-place-id="beff2">
+                <rect class="spot-border" x="1210" y="210" width="82" height="315" fill="#fbcfe8" stroke="#9d174d" stroke-width="3" />
+                <text x="1251" y="352" text-anchor="middle" font-size="10" font-weight="bold" fill="#831843">BEFF 2</text>
+                <text x="1251" y="370" text-anchor="middle" font-size="10" font-weight="bold" fill="#831843">BLDG</text>
+                <text x="1251" y="389" text-anchor="middle" font-size="8" font-weight="bold" fill="#9d174d">(4 STY</text>
+                <text x="1251" y="402" text-anchor="middle" font-size="8" font-weight="bold" fill="#9d174d">16 CL)</text>
+              </g>
+
+              <!-- food laboratory -->
+              <g class="spot-shape" data-place-id="foodlab">
+                <polygon class="spot-border" points="1130,472 1195,472 1195,552 1172,552 1172,595 1130,595" fill="#fde68a" stroke="#b45309" stroke-width="3" />
+                <text x="1162" y="518" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#78350f">FOOD</text>
+                <text x="1162" y="532" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#b45309">LAB</text>
+              </g>
+
+              <!-- pp1 bldg -->
+              <g class="spot-shape" data-place-id="pp1">
+                <rect class="spot-border" x="1298" y="252" width="64" height="108" fill="#c7d2fe" stroke="#3730a3" stroke-width="3" />
+                <text x="1330" y="296" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e1b4b">PP1</text>
+                <text x="1330" y="310" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e1b4b">BLDG.</text>
+                <text x="1330" y="325" text-anchor="middle" font-size="7" font-weight="bold" fill="#3730a3">(2S 2CL)</text>
+              </g>
+
+              <!-- remulla bldg -->
+              <g class="spot-shape" data-place-id="remulla">
+                <rect class="spot-border" x="1298" y="382" width="72" height="155" fill="#fed7aa" stroke="#9a3412" stroke-width="3" />
+                <text x="1334" y="448" text-anchor="middle" font-size="8" font-weight="bold" fill="#7c2d12">REMULLA</text>
+                <text x="1334" y="462" text-anchor="middle" font-size="8" font-weight="bold" fill="#7c2d12">BLDG.</text>
+                <text x="1334" y="478" text-anchor="middle" font-size="7" font-weight="bold" fill="#9a3412">(2 STY</text>
+                <text x="1334" y="490" text-anchor="middle" font-size="7" font-weight="bold" fill="#9a3412">4 CL)</text>
+              </g>
+
+              <!-- science bldg -->
+              <g class="spot-shape" data-place-id="sciencebldg">
+                <polygon class="spot-border" points="1275,585 1370,585 1370,795 1235,795 1235,675 1275,675" fill="#a5f3fc" stroke="#155e75" stroke-width="3" />
+                <text x="1312" y="680" text-anchor="middle" font-size="9" font-weight="bold" fill="#164e63">SCIENCE</text>
+                <text x="1312" y="695" text-anchor="middle" font-size="9" font-weight="bold" fill="#164e63">BLDG.</text>
+                <text x="1312" y="712" text-anchor="middle" font-size="8" font-weight="bold" fill="#155e75">(2 STY</text>
+                <text x="1312" y="725" text-anchor="middle" font-size="8" font-weight="bold" fill="#155e75">6 CL)</text>
+              </g>
+
+              <!-- beff 3 building -->
+              <g class="spot-shape" data-place-id="beff3">
+                <rect class="spot-border" x="1020" y="615" width="185" height="58" fill="#fecaca" stroke="#991b1b" stroke-width="3" />
+                <text x="1112" y="640" text-anchor="middle" font-size="11" font-weight="bold" fill="#7f1d1d">BEFF 3 BUILDING</text>
+                <text x="1112" y="660" text-anchor="middle" font-size="10" font-weight="bold" fill="#991b1b">(4 STY 12 CL)</text>
+              </g>
+
+              <!-- saquilayan building -->
+              <g class="spot-shape" data-place-id="saquilayan">
+                <rect class="spot-border" x="980" y="690" width="230" height="65" fill="#bbf7d0" stroke="#166534" stroke-width="3" />
+                <text x="1095" y="718" text-anchor="middle" font-size="11" font-weight="bold" fill="#14532d">SAQUILAYAN BUILDING</text>
+                <text x="1095" y="739" text-anchor="middle" font-size="10" font-weight="bold" fill="#166534">(2 STY 6CL)</text>
+              </g>
+
+              <!-- pp2 building -->
+              <g class="spot-shape" data-place-id="pp2">
+                <polygon class="spot-border" points="865,910 1245,872 1252,955 872,992" fill="#e9d5ff" stroke="#6b21a8" stroke-width="3" />
+                <text x="1062" y="925" text-anchor="middle" font-size="12" font-weight="bold" fill="#581c87">PP2 BUILDING</text>
+                <text x="1064" y="947" text-anchor="middle" font-size="11" font-weight="bold" fill="#6b21a8">(2 STY 8CL)</text>
+              </g>
+
+              <!-- canteen 3 + friendship hall -->
+              <g class="spot-shape" data-place-id="canteen3">
+                <rect class="spot-border" x="1015" y="772" width="114" height="52" fill="#fde047" stroke="#854d0e" stroke-width="2.5" />
+                <text x="1072" y="803" text-anchor="middle" font-size="10" font-weight="bold" fill="#713f12">CANTEEN 3</text>
+              </g>
+
+              <g class="spot-shape" data-place-id="friendship">
+                <polygon class="spot-border" points="852,792 945,762 965,832 872,862" fill="#fed7aa" stroke="#9a3412" stroke-width="2.5" />
+                <text x="908" y="808" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#7c2d12">FRIENDSHIP</text>
+                <text x="908" y="820" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#9a3412">HALL</text>
+              </g>
+
+              <!-- Court + VIP -->
+              <g class="spot-shape" data-place-id="court">
+                <rect class="spot-border" x="765" y="255" width="145" height="365" fill="#bfdbfe" stroke="#1e40af" stroke-width="3" />
+                <text x="837" y="428" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">COVERED</text>
+                <text x="837" y="450" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">COURT</text>
+              </g>
+
+              <g class="spot-shape" data-place-id="vip">
+                <rect class="spot-border" x="765" y="215" width="145" height="40" fill="#fef08a" stroke="#854d0e" stroke-width="2.5" />
+                <text x="837" y="240" text-anchor="middle" font-size="11" font-weight="bold" fill="#713f12">VIP ROOM</text>
+              </g>
+              <!-- gulayan sa paaralan -->
+              <g class="spot-shape" data-place-id="gulayan">
+                <rect class="spot-border" x="985" y="210" width="84" height="102" fill="#dcfce7" stroke="#15803d" stroke-width="2.5" />
+                <text x="1027" y="246" text-anchor="middle" font-size="8" font-weight="bold" fill="#14532d">GULAYAN SA</text>
+                <text x="1027" y="264" text-anchor="middle" font-size="8" font-weight="bold" fill="#15803d">PAARALAN</text>
+              </g>
+
+              <!-- maliksi buildings -->
+              <g class="spot-shape" data-place-id="maliksi4">
+                <rect class="spot-border" x="279" y="868" width="181" height="72" fill="#e2e8f0" stroke="#334155" stroke-width="3" />
+                <text x="369" y="900" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">MALIKSI BUILDING</text>
+                <text x="369" y="918" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">(2STY 4CL)</text>
+              </g>
+
+              <g class="spot-shape" data-place-id="maliksi12">
+                <polygon class="spot-border" points="480,868 815,896 815,952 480,928" fill="#cbd5e1" stroke="#334155" stroke-width="3" />
+                <text x="647" y="908" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">MALIKSI BUILDING</text>
+                <text x="647" y="926" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">(3STY 12CL)</text>
+              </g>
+
+              <!-- extra rooms -->
+              <g fill="#f8fafc" stroke="#475569" stroke-width="2" style="pointer-events: none;">
+                <rect x="615" y="110" width="44" height="65" />
+                <rect x="659" y="110" width="46" height="65" />
+                <rect x="705" y="110" width="17" height="65" />
+                <rect x="915" y="110" width="60" height="55" />
+                <rect x="712" y="255" width="52" height="80" />
+                <rect x="920" y="255" width="58" height="80" />
+                <rect x="1115" y="210" width="86" height="30" />
+                <rect x="1298" y="210" width="64" height="38" />
+                <rect x="1212" y="675" width="24" height="120" />
+                <rect x="1212" y="795" width="26" height="30" />
+                <rect x="1265" y="795" width="28" height="75" />
+                <rect x="235" y="885" width="44" height="55" />
+                <rect x="460" y="868" width="20" height="72" />
+                <rect x="838" y="916" width="34" height="55" />
+                <rect x="782" y="948" width="32" height="27" />
+              </g>
+
+              <g font-size="8" font-weight="bold" fill="#1e293b" style="pointer-events: none;">
+                <text x="637" y="138" text-anchor="middle" font-size="7">STOCK</text>
+                <text x="637" y="149" text-anchor="middle" font-size="7">ROOM</text>
+                <text x="682" y="138" text-anchor="middle" font-size="6.5">WATER</text>
+                <text x="682" y="149" text-anchor="middle" font-size="6.5">STATION</text>
+                <text x="713.5" y="136" text-anchor="middle" font-size="4.2">SHOWER</text>
+                <text x="713.5" y="144" text-anchor="middle" font-size="4.2">AREA</text>
+                <text x="945" y="142" text-anchor="middle" font-size="7">WATSAN</text>
+                <text x="738" y="290" text-anchor="middle" font-size="7">SSG</text>
+                <text x="738" y="301" text-anchor="middle" font-size="7">OFFICE</text>
+                <text x="949" y="290" text-anchor="middle" font-size="7">PTA</text>
+                <text x="949" y="301" text-anchor="middle" font-size="7">OFFICE</text>
+                <text x="1158" y="228" text-anchor="middle" font-size="6.5">CAFETERIA</text>
+                <text x="1330" y="226" text-anchor="middle" font-size="6.5">CANTEEN</text>
+                <text x="1330" y="236" text-anchor="middle" font-size="6.5">EXT.</text>
+                <text x="1224" y="728" text-anchor="middle" font-size="5.5">CANTEEN</text>
+                <text x="1224" y="737" text-anchor="middle" font-size="5.5">EXT.</text>
+                <text x="1225" y="807" text-anchor="middle" font-size="5">CO-OP</text>
+                <text x="1225" y="815" text-anchor="middle" font-size="5">OFFICE</text>
+                <text x="1279" y="828" text-anchor="middle" font-size="5.5">SHOWER</text>
+                <text x="1279" y="838" text-anchor="middle" font-size="5.5">AREA</text>
+                <text x="257" y="909" text-anchor="middle" font-size="6.5">STOCK</text>
+                <text x="257" y="919" text-anchor="middle" font-size="6.5">RM</text>
+                <text x="470" y="902" text-anchor="middle" font-size="6.5">CR</text>
+                <text x="855" y="941" text-anchor="middle" font-size="5.5">GUARD</text>
+                <text x="855" y="950" text-anchor="middle" font-size="5.5">HOUSE</text>
+                <text x="798" y="960" text-anchor="middle" font-size="5.5">CHAPEL</text>
+                <text x="645" y="955" text-anchor="middle" font-size="10">MRF</text>
+              </g>
+            </svg>
+
+            <!-- popup chatbox -->
+            <div id="popupBox" class="popup-box">
+              <div class="popup-top">
+                <h3 id="popupTitle">Location Name</h3>
+                <button type="button" id="closePopupBtn" class="popup-x" title="Close">X</button>
+              </div>
+              <div id="popupPic" class="popup-pic">
+                <!-- placeholder pic of bldgs -->
+                <img id="popupImg" class="popup-img" src="https://i.postimg.cc/nrXB1drh/PLACEHOLDER.png" alt="Building placeholder" onerror="this.onerror=null;this.src='https://placehold.co/256x115/cdf8fa/1c5f73?text=PLACEHOLDER';">
+              </div>
+              <div class="popup-body">
+                <p id="popupDesc" class="popup-text">Description goes here.</p>
+              </div>
+              <div class="popup-tip"></div>
+            </div>
+          </div>
+
+          <!-- reset btn -->
+          <div class="map-btns">
+            <button type="button" id="zoomInBtn" class="reset-btn" title="Zoom In">+</button>
+            <button type="button" id="zoomOutBtn" class="reset-btn" title="Zoom Out">-</button>
+            <button type="button" id="resetMapBtn" class="reset-btn" title="Reset View">Reset</button>
+          </div>
+
+        </main>
+      </section>
+
+      <!-- contact -->
+      <section id="tabContact" class="tab-page">
+        <header class="top-bar">
+          <div class="title-box">
+            <h1>Contacts</h1>
+            <p>Names and Emails of Developers</p>
+          </div>
+        </header>
+
+        <div class="page-pad">
+          <div class="card">
+            <h2>Names and Emails of Developers</h2>
+            <p>
+              Have questions, suggestions, or corrections for the campus map? Feel free to reach out to the student developers below!
+            </p>
+
+            <div class="dev-list">
+              <div class="dev-item">
+                <div>
+                  <div class="dev-name">Aballe, Ellisha Chloe D.</div>
+
+                  <div class="dev-role">Developer</div>
+                                </div>
+                <a class="dev-email" href="mailto:ellishaaballe@gmail.com">ellishaaballe@gmail.com</a>
+              </div>
+
+              <div class="dev-item">
+                <div>
+                  <div class="dev-name">Cayas, Sophia B. </div>
+                  <div class="dev-role">Co-Developer</div>
+                </div>
+                <a class="dev-email" href="mailto:cayas.sophia19@gmail.com">cayas.sophia19@gmail.com</a>
+              </div>
+
+              <div class="dev-item">
+                <div>
+                  <div class="dev-name">Ramirez, Akizsa F.</div>
+                  <div class="dev-role">Co-Developer</div>
+                </div>
+                <a class="dev-email" href="mailto:akizsaferrerramirez@gmail.com">akizsaferrerramirez@gmail.com</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- POPUP BOXES PLS FIX LATER -->
+  <script>
+    var PLACEHOLDER_IMG = "https://i.postimg.cc/nrXB1drh/PLACEHOLDER.png";
+    var FALLBACK_IMG = "https://placehold.co/256x115/cdf8fa/1c5f73?text=PLACEHOLDER";
+
+    var places = [
+      {
+        id: "gad",
+        name: "Gender and Development Building",
+        x: 452,
+        y: 745,
+        description: "4-Storey building (20 classrooms) near gate 1.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "sewage",
+        name: "Sewage Treatment Plan",
+        x: 625,
+        y: 648,
+        description: "Sewage Treatment area near Math and GAD building.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "math",
+        name: "Math Building",
+        x: 652,
+        y: 390,
+        description: "2-Storey building with classrooms and CR.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "esp",
+        name: "ESP Building",
+        x: 807,
+        y: 155,
+        description: "2-Storey building with 4 classrooms near top yard.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "pp3",
+        name: "PP3 Building",
+        x: 1027,
+        y: 470,
+        description: "2-Storey building with 6 classrooms next to court.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "beff1",
+        name: "BEFF 1 Building",
+        x: 1165,
+        y: 155,
+        description: "4-Storey building with 20 classrooms at the top.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "ausaid",
+        name: "Aus-Aid Building",
+        x: 1162,
+        y: 342,
+        description: "2-Storey building with 4 classrooms near school cafeteria.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "beff2",
+        name: "BEFF 2 Building",
+        x: 1250,
+        y: 368,
+        description: "4-Storey building with 16 classrooms.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "foodlab",
+        name: "Food Laboratory",
+        x: 1147,
+        y: 522,
+        description: "Room for cooking and food lab activities.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "gulayan",
+        name: "Gulayan sa Paaralan",
+        x: 1092,
+        y: 258,
+        description: "School garden area near PP3 building and cafeteria.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "pp1",
+        name: "PP1 Building",
+        x: 1329,
+        y: 302,
+        description: "2-Storey building with 2 classrooms near canteen extension.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "remulla",
+        name: "Remulla Building",
+        x: 1334,
+        y: 455,
+        description: "2-Storey building with 4 classrooms on the right side.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "sciencebldg",
+        name: "Science Building",
+        x: 1305,
+        y: 690,
+        description: "2-Storey building with 6 classrooms on the lower right.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "beff3",
+        name: "BEFF 3 Building",
+        x: 1112,
+        y: 644,
+        description: "4-Storey building with 12 classrooms.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "saquilayan",
+        name: "Saquilayan Building",
+        x: 1092,
+        y: 722,
+        description: "2-Storey building with 6 classrooms near canteen 3.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "pp2",
+        name: "PP2 Building",
+        x: 1058,
+        y: 932,
+        description: "2-Storey building with 8 classrooms near gate 2.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "court",
+        name: "Covered Court",
+        x: 837,
+        y: 438,
+        description: "Main court in the middle of campus for events and PE.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "vip",
+        name: "VIP Room",
+        x: 837,
+        y: 235,
+        description: "Room above the covered court.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "canteen3",
+        name: "Canteen 3",
+        x: 1072,
+        y: 798,
+        description: "Food spot near Saquilayan building.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "friendship",
+        name: "Friendship Hall",
+        x: 904,
+        y: 810,
+        description: "Hall near the center-bottom area.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "maliksi4",
+        name: "Maliksi Building (2STY4CL)",
+        x: 372,
+        y: 904,
+        description: "2-Storey Maliksi building with 4 classrooms near gate 1.",
+        imageUrl: PLACEHOLDER_IMG
+      },
+      {
+        id: "maliksi12",
+        name: "Maliksi Building (3STY 12CL)",
+        x: 644,
+        y: 912,
+        description: "3-Storey Maliksi building with 12 classrooms near MRF.",
+        imageUrl: PLACEHOLDER_IMG
+      }
+    ];
+
+    // get elements from html
+    var searchForm = document.getElementById("searchForm");
+    var searchInput = document.getElementById("searchInput");
+    var clearSearchBtn = document.getElementById("clearSearchBtn");
+    var dropList = document.getElementById("dropList");
+    var msgNote = document.getElementById("msgNote");
+
+    var mapArea = document.getElementById("mapArea");
+    var mapBoard = document.getElementById("mapBoard");
+    var spotShapes = document.querySelectorAll(".spot-shape");
+
+    var popupBox = document.getElementById("popupBox");
+    var popupTitle = document.getElementById("popupTitle");
+    var popupPic = document.getElementById("popupPic");
+    var popupDesc = document.getElementById("popupDesc");
+    var closePopupBtn = document.getElementById("closePopupBtn");
+
+    var zoomInBtn = document.getElementById("zoomInBtn");
+    var zoomOutBtn = document.getElementById("zoomOutBtn");
+    var resetMapBtn = document.getElementById("resetMapBtn");
+
+    // helper to find a place by id
+    function findPlaceById(id) {
+      for (var i = 0; i < places.length; i++) {
+        if (places[i].id === id) {
+          return places[i];
+        }
+      }
+      return null;
+    }
+
+    // switch between home, map, and contact (kept so openTab('map') continues working)
+    function openTab(tabName) {
+      var tabHome = document.getElementById("tabHome");
+      var tabMap = document.getElementById("tabMap");
+      var tabContact = document.getElementById("tabContact");
+
+      var btnHome = document.getElementById("btnHome");
+      var btnMap = document.getElementById("btnMap");
+      var btnContact = document.getElementById("btnContact");
+
+      tabHome.classList.remove("active");
+      tabMap.classList.remove("active");
+      tabContact.classList.remove("active");
+
+      btnHome.classList.remove("active");
+      btnMap.classList.remove("active");
+      btnContact.classList.remove("active");
+
+      if (tabName === "home") {
+        tabHome.classList.add("active");
+        btnHome.classList.add("active");
+      } else if (tabName === "contact") {
+        tabContact.classList.add("active");
+        btnContact.classList.add("active");
+      } else {
+        tabMap.classList.add("active");
+        btnMap.classList.add("active");
+        setTimeout(function () {
+          var current = findPlaceById(selectedPlaceId);
+          if (current) {
+            centerOnPlace(current, false);
+          } else {
+            fitWholeMap(false);
+          }
+        }, 0);
+      }
+    }
+
+    // map position and zoom
+    var MAP_WIDTH = 1600;
+    var MAP_HEIGHT = 1100;
+    var MIN_SCALE = 0.2;
+    var MAX_SCALE = 2.4;
+    var camX = 0;
+    var camY = 0;
+    var camScale = 0.75;
+    var selectedPlaceId = null;
+
+    var isDragging = false;
+    var didPan = false;
+    var pointerStartX = 0;
+    var pointerStartY = 0;
+    var dragStartX = 0;
+    var dragStartY = 0;
+    var pinchStartDist = 0;
+    var pinchStartScale = 0.75;
+
+    function getFitScale() {
+      var viewW = mapArea.clientWidth;
+      var viewH = mapArea.clientHeight;
+      if (!viewW || !viewH) {
+        return 0.45;
+      }
+      var scaleX = viewW / MAP_WIDTH;
+      var scaleY = viewH / MAP_HEIGHT;
+      var fit = Math.min(scaleX, scaleY) * 0.94;
+      return Math.max(MIN_SCALE, fit);
+    }
+
+    function updateMapTransform(animate) {
+      if (animate) {
+        mapBoard.style.transition = "transform 0.5s ease";
+      } else {
+        mapBoard.style.transition = "none";
+      }
+      mapBoard.style.transform = "translate(" + camX + "px, " + camY + "px) scale(" + camScale + ")";
+    }
+
+    function fitWholeMap(animate) {
+      var viewW = mapArea.clientWidth;
+      var viewH = mapArea.clientHeight;
+      if (!viewW || !viewH) {
+        return;
+      }
+
+      camScale = getFitScale();
+      camX = (viewW - MAP_WIDTH * camScale) / 2;
+      camY = (viewH - MAP_HEIGHT * camScale) / 2;
+      updateMapTransform(animate);
+    }
+
+    function centerOnPlace(place, animate) {
+      var viewW = mapArea.clientWidth;
+      var viewH = mapArea.clientHeight;
+      if (!viewW || !viewH) {
+        return;
+      }
+
+      camScale = viewW < 640 ? 0.78 : 1.05;
+      camX = viewW / 2 - place.x * camScale;
+      camY = viewH / 2 - place.y * camScale + (viewW < 640 ? 85 : 95);
+      updateMapTransform(animate);
+    }
+
+    // click buildings on the svg map (mouse + touch)
+    function setupBuildingClicks() {
+      for (var i = 0; i < spotShapes.length; i++) {
+        (function (group) {
+          if (group.dataset.clickBound === "true") {
+            return;
+          }
+          group.dataset.clickBound = "true";
+
+          function handleSpotSelect(e) {
+            if (didPan) {
+              didPan = false;
+              return;
+            }
+            if (e) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+            var placeId = group.getAttribute("data-place-id");
+            var place = findPlaceById(placeId);
+            if (place) {
+              goToPlace(place);
+            }
+          }
+
+          group.addEventListener("click", handleSpotSelect);
+          group.addEventListener("touchend", function (e) {
+            if (didPan) {
+              didPan = false;
+              return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+            isDragging = false;
+            handleSpotSelect(null);
+          }, { passive: false });
+        })(spotShapes[i]);
+      }
+    }
+
+    // highlight selected building shape on the svg map
+    function highlightSelectedBuilding() {
+      for (var i = 0; i < spotShapes.length; i++) {
+        var group = spotShapes[i];
+        if (selectedPlaceId && group.getAttribute("data-place-id") === selectedPlaceId) {
+          group.classList.add("picked");
+        } else {
+          group.classList.remove("picked");
+        }
+      }
+    }
+
+    // helper to render placeholder image cleanly inside the popup
+    function makeBuildingImage(place) {
+      var imgSrc = place.imageUrl || PLACEHOLDER_IMG;
+      return (
+        '<img ' +
+          'id="popupImg" ' +
+          'class="popup-img" ' +
+          'src="' + imgSrc + '" ' +
+          'alt="' + place.name + '" ' +
+          'onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';"' +
+        '>'
+      );
+    }
+
+    function showChatbox(place) {
+      popupTitle.textContent = place.name;
+      popupPic.innerHTML = makeBuildingImage(place);
+      popupDesc.textContent = place.description;
+
+      popupBox.style.left = place.x + "px";
+      popupBox.style.top = place.y + "px";
+      popupBox.style.display = "block";
+    }
+
+    function closeChatbox() {
+      popupBox.style.display = "none";
+      selectedPlaceId = null;
+      highlightSelectedBuilding();
+    }
+
+    function goToPlace(place) {
+      selectedPlaceId = place.id;
+      searchInput.value = place.name;
+      clearSearchBtn.style.display = "inline-block";
+      dropList.style.display = "none";
+      msgNote.style.display = "none";
+
+      highlightSelectedBuilding();
+      centerOnPlace(place, true);
+      showChatbox(place);
+    }
+
+    closePopupBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      closeChatbox();
+    });
+
+    popupBox.addEventListener("click", function (e) {
+      e.stopPropagation();
+    });
+
+    // search dropdown
+    var highlightedIndex = -1;
+    var filteredResults = [];
+
+    function showStatus(text) {
+      msgNote.textContent = text;
+      msgNote.style.display = "block";
+      setTimeout(function () {
+        msgNote.style.display = "none";
+      }, 3000);
+    }
+
+    function highlightMatchText(fullName, query) {
+      if (!query) {
+        return fullName;
+      }
+      var lowerName = fullName.toLowerCase();
+      var matchStart = lowerName.indexOf(query);
+      if (matchStart === -1) {
+        return fullName;
+      }
+
+      var before = fullName.slice(0, matchStart);
+      var matched = fullName.slice(matchStart, matchStart + query.length);
+      var after = fullName.slice(matchStart + query.length);
+      return before + '<span style="background-color: #fef08a;">' + matched + "</span>" + after;
+    }
+
+    function renderSuggestions(queryText) {
+      var cleanQuery = queryText.trim().toLowerCase();
+      highlightedIndex = -1;
+      filteredResults = [];
+
+      for (var i = 0; i < places.length; i++) {
+        if (places[i].name.toLowerCase().indexOf(cleanQuery) !== -1) {
+          filteredResults.push(places[i]);
+        }
+      }
+
+      dropList.innerHTML = "";
+
+      if (filteredResults.length === 0) {
+        dropList.innerHTML = '<div class="drop-item" style="color: #64748b;">no match for "' + queryText + '"</div>';
+        dropList.style.display = "block";
+        return;
+      }
+
+      for (var j = 0; j < filteredResults.length; j++) {
+        (function (place, idx) {
+          var item = document.createElement("div");
+          item.className = "drop-item";
+          item.setAttribute("data-index", idx);
+          item.innerHTML = '<div class="drop-name"><span>📍</span><span>' + highlightMatchText(place.name, cleanQuery) + "</span></div>";
+
+          item.addEventListener("click", function () {
+            goToPlace(place);
+          });
+
+          dropList.appendChild(item);
+        })(filteredResults[j], j);
+      }
+
+      dropList.style.display = "block";
+    }
+
+    searchInput.addEventListener("input", function () {
+      var val = searchInput.value;
+      clearSearchBtn.style.display = val.length > 0 ? "inline-block" : "none";
+      msgNote.style.display = "none";
+      renderSuggestions(val);
+    });
+
+    searchInput.addEventListener("focus", function () {
+      renderSuggestions(searchInput.value);
+    });
+
+    // keyboard arrows and enter in dropdown
+    searchInput.addEventListener("keydown", function (e) {
+      var items = dropList.querySelectorAll(".drop-item[data-index]");
+      if (dropList.style.display === "block" && items.length > 0) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          highlightedIndex = (highlightedIndex + 1) % items.length;
+          updateHighlightedItem(items);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          highlightedIndex = (highlightedIndex - 1 + items.length) % items.length;
+          updateHighlightedItem(items);
+        } else if (e.key === "Enter" && highlightedIndex >= 0) {
+          e.preventDefault();
+          goToPlace(filteredResults[highlightedIndex]);
+        } else if (e.key === "Escape") {
+          dropList.style.display = "none";
+        }
+      }
+    });
+
+    function updateHighlightedItem(items) {
+      for (var i = 0; i < items.length; i++) {
+        if (i === highlightedIndex) {
+          items[i].classList.add("selected");
+          items[i].scrollIntoView({ block: "nearest" });
+        } else {
+          items[i].classList.remove("selected");
+        }
+      }
+    }
+
+    clearSearchBtn.addEventListener("click", function () {
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      dropList.style.display = "none";
+      searchInput.focus();
+    });
+
+    // search form submit
+    searchForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var query = searchInput.value.trim().toLowerCase();
+
+      if (!query) {
+        showStatus("type a place name first!");
+        renderSuggestions("");
+        return;
+      }
+
+      var found = null;
+      for (var i = 0; i < places.length; i++) {
+        if (places[i].name.toLowerCase() === query) {
+          found = places[i];
+          break;
+        }
+      }
+
+      if (!found) {
+        for (var j = 0; j < places.length; j++) {
+          if (places[j].name.toLowerCase().indexOf(query) !== -1) {
+            found = places[j];
+            break;
+          }
+        }
+      }
+
+      if (found) {
+        goToPlace(found);
+      } else {
+        dropList.style.display = "none";
+        showStatus('could not find "' + searchInput.value + '"');
+      }
+    });
+
+    // hide dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("#searchWrap")) {
+        dropList.style.display = "none";
+      }
+    });
+
+    // drag map with mouse (allows clicking buildings even if mouse moves slightly)
+    mapArea.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) {
+        return;
+      }
+      if (e.target.closest(".popup-box") || e.target.closest(".map-btns")) {
+        return;
+      }
+      isDragging = true;
+      didPan = false;
+      pointerStartX = e.clientX;
+      pointerStartY = e.clientY;
+      dragStartX = e.clientX - camX;
+      dragStartY = e.clientY - camY;
+    });
+
+    window.addEventListener("mousemove", function (e) {
+      if (!isDragging) {
+        return;
+      }
+      if (Math.abs(e.clientX - pointerStartX) > 6 || Math.abs(e.clientY - pointerStartY) > 6) {
+        didPan = true;
+      }
+      camX = e.clientX - dragStartX;
+      camY = e.clientY - dragStartY;
+      updateMapTransform(false);
+    });
+
+    window.addEventListener("mouseup", function () {
+      isDragging = false;
+      setTimeout(function () {
+        didPan = false;
+      }, 20);
+    });
+
+    // drag & pinch-zoom map on phone/touch
+    function getTouchDistance(touches) {
+      var dx = touches[0].clientX - touches[1].clientX;
+      var dy = touches[0].clientY - touches[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    mapArea.addEventListener("touchstart", function (e) {
+      if (e.target.closest(".popup-box") || e.target.closest(".map-btns")) {
+        return;
+      }
+      if (e.touches.length === 1) {
+        isDragging = true;
+        didPan = false;
+        pointerStartX = e.touches[0].clientX;
+        pointerStartY = e.touches[0].clientY;
+        dragStartX = e.touches[0].clientX - camX;
+        dragStartY = e.touches[0].clientY - camY;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        didPan = true;
+        pinchStartDist = getTouchDistance(e.touches);
+        pinchStartScale = camScale;
+      }
+    }, { passive: true });
+
+    mapArea.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 1 && isDragging) {
+        if (Math.abs(e.touches[0].clientX - pointerStartX) > 8 || Math.abs(e.touches[0].clientY - pointerStartY) > 8) {
+          didPan = true;
+        }
+        camX = e.touches[0].clientX - dragStartX;
+        camY = e.touches[0].clientY - dragStartY;
+        updateMapTransform(false);
+      } else if (e.touches.length === 2 && pinchStartDist > 0) {
+        var dist = getTouchDistance(e.touches);
+        var newScale = pinchStartScale * (dist / pinchStartDist);
+        var minAllowed = Math.min(MIN_SCALE, getFitScale());
+        if (newScale > MAX_SCALE) newScale = MAX_SCALE;
+        if (newScale < minAllowed) newScale = minAllowed;
+
+        var rect = mapArea.getBoundingClientRect();
+        var midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+        var midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+
+        camX = midX - ((midX - camX) / camScale) * newScale;
+        camY = midY - ((midY - camY) / camScale) * newScale;
+        camScale = newScale;
+        updateMapTransform(false);
+      }
+    }, { passive: true });
+
+    mapArea.addEventListener("touchend", function () {
+      isDragging = false;
+      pinchStartDist = 0;
+      setTimeout(function () {
+        didPan = false;
+      }, 30);
+    });
+
+    // zoom with mouse wheel
+    mapArea.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      var factor = e.deltaY < 0 ? 1.15 : 0.85;
+      zoomMapBy(factor);
+    }, { passive: false });
+
+    function zoomMapBy(factor) {
+      var viewW = mapArea.clientWidth;
+      var viewH = mapArea.clientHeight;
+      var newScale = camScale * factor;
+      var minAllowed = Math.min(MIN_SCALE, getFitScale());
+      if (newScale > MAX_SCALE) {
+        newScale = MAX_SCALE;
+      }
+      if (newScale < minAllowed) {
+        newScale = minAllowed;
+      }
+
+      var centerX = viewW / 2;
+      var centerY = viewH / 2;
+      camX = centerX - ((centerX - camX) / camScale) * newScale;
+      camY = centerY - ((centerY - camY) / camScale) * newScale;
+      camScale = newScale;
+      updateMapTransform(true);
+    }
+
+    zoomInBtn.addEventListener("click", function () {
+      zoomMapBy(1.15);
+    });
+
+    zoomOutBtn.addEventListener("click", function () {
+      zoomMapBy(0.85);
+    });
+
+    resetMapBtn.addEventListener("click", function () {
+      closeChatbox();
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      fitWholeMap(true);
+    });
+
+    // run when page loads
+    window.addEventListener("load", function () {
+      setupBuildingClicks();
+      openTab("home");
+    });
+
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      setupBuildingClicks();
+    }
+  </script>
+</body>
+</html>
